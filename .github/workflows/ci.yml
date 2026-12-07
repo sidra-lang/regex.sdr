@@ -18,7 +18,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Clang & Wasm32 toolchain (Linux)
+      - name: Install Clang & WasmGC toolchain (Linux)
         run: |
           sudo rm -f /etc/apt/sources.list.d/microsoft*.list /etc/apt/sources.list.d/azure*.list
           sudo apt-get update
@@ -63,7 +63,7 @@ jobs:
             echo "/opt/homebrew/opt/lld/bin" >> "$GITHUB_PATH"
           fi
 
-      - name: Typecheck, docs, unit tests & JS/Wasm32 smoke check
+      - name: Typecheck, docs, unit tests & JS/WasmGC smoke check
         env:
           MACOSX_DEPLOYMENT_TARGET: "14.0"
         run: |
@@ -74,5 +74,5 @@ jobs:
           sidra test
           sidra --src-root src --target js -o /tmp/regex_spec.mjs tests/spec.sdr
           node /tmp/regex_spec.mjs
-          sidra --src-root src --target wasm32 --opt z --strip -o /tmp/regex_spec.wasm tests/spec.sdr
+          sidra --src-root src --target wasm-gc -o /tmp/regex_spec.wasm tests/spec.sdr
           test -s /tmp/regex_spec.wasm
