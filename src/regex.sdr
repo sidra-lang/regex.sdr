@@ -715,6 +715,14 @@ verified def getSlot(slots: List Int, idx: Int): Int =
         Cons(h, t) -> if (idx == 0) h else getSlot(t, idx - 1),
     }
 
+verified def threadPc(t: Thread): Int = match t {
+    MkThread(p, _) -> p,
+}
+
+verified def threadSlots(t: Thread): List Int = match t {
+    MkThread(_, s) -> s,
+}
+
 verified def addThread(
     insts: MutArray Inst,
     nInsts: Int,
@@ -728,26 +736,43 @@ verified def addThread(
 ): List Thread
     requires nInsts == arrayLen(insts) && arrayLen(gen) == nInsts
     ensures arrayLen(insts) == old(arrayLen(insts)) && arrayLen(gen) == old(arrayLen(gen))
-= if (pc < 0 || pc >= nInsts) accRev
-    else if (arrayGet(gen, pc) == curGen) accRev
-    else {
-        arraySet(gen, pc, curGen);
-        match arrayGet(insts, pc) {
-            IJmp(target) ->
-                addThread(insts, nInsts, gen, curGen, target, slots, sp, inputLen, accRev),
-            ISplit(t1, t2) -> {
-                let acc1 = addThread(insts, nInsts, gen, curGen, t1, slots, sp, inputLen, accRev);
-                addThread(insts, nInsts, gen, curGen, t2, slots, sp, inputLen, acc1)
+= {
+    let work = cell Cons(MkThread(pc, slots), Nil);
+    let acc = cell accRev;
+    while (match @work { Nil -> false, Cons(_, _) -> true })
+        invariant arrayLen(insts) == nInsts && arrayLen(gen) == nInsts
+    {
+        match @work {
+            Nil -> (),
+            Cons(th, rest) -> {
+                work <- rest;
+                let curPc = threadPc(th);
+                let curSlots = threadSlots(th);
+                if (0 <= curPc && curPc < nInsts) {
+                    if (arrayGet(gen, curPc) == curGen) ()
+                    else {
+                        arraySet(gen, curPc, curGen);
+                        match arrayGet(insts, curPc) {
+                            IJmp(target) ->
+                                work <- Cons(MkThread(target, curSlots), @work),
+                            ISplit(t1, t2) ->
+                                work <- Cons(MkThread(t1, curSlots), Cons(MkThread(t2, curSlots), @work)),
+                            ISave(slotIdx) ->
+                                work <- Cons(MkThread(curPc + 1, setSlot(curSlots, slotIdx, sp)), @work),
+                            IAnchorStart ->
+                                if (sp == 0) work <- Cons(MkThread(curPc + 1, curSlots), @work) else (),
+                            IAnchorEnd ->
+                                if (sp == inputLen) work <- Cons(MkThread(curPc + 1, curSlots), @work) else (),
+                            _ ->
+                                acc <- Cons(MkThread(curPc, curSlots), @acc),
+                        }
+                    }
+                } else ()
             },
-            ISave(slotIdx) ->
-                addThread(insts, nInsts, gen, curGen, pc + 1, setSlot(slots, slotIdx, sp), sp, inputLen, accRev),
-            IAnchorStart ->
-                if (sp == 0) addThread(insts, nInsts, gen, curGen, pc + 1, slots, sp, inputLen, accRev) else accRev,
-            IAnchorEnd ->
-                if (sp == inputLen) addThread(insts, nInsts, gen, curGen, pc + 1, slots, sp, inputLen, accRev) else accRev,
-            _ -> Cons(MkThread(pc, slots), accRev),
         }
-    }
+    };
+    @acc
+}
 
 verified def classWordHasBit(cls: MutArray Int, w: Int, bit: Int): Bool =
     if (w < 0 || w >= arrayLen(cls)) false
