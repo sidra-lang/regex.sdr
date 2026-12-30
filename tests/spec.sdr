@@ -7,7 +7,7 @@ use regex.{
 use std.option.{Option, Some, None}
 use std.result.{Ok, Err}
 use std.str.{intToStr, strJoin}
-use std.list.listLen
+use std.control.len
 use std.buf.{bufNew, bufPushByte, bufToString}
 use sys.io.eprintLn
 use sys.proc.exit
@@ -91,7 +91,7 @@ def main(): Void = {
     // 5. findAll, replace, replaceAll, split
     let rKv = mustCompile("([a-z]+)=([0-9]+)");
     let allM = findAll(rKv, "a=1, b=22, c=333");
-    assertEq("findall_len", "3", intToStr(listLen(allM)));
+    assertEq("findall_len", "3", intToStr(len(allM)));
     assertEq("replace_first", "a:1, b=22, c=333", replace(rKv, "a=1, b=22, c=333", "$1:$2"));
     assertEq("replace_all", "a:1, b:22, c:333", replaceAll(rKv, "a=1, b=22, c=333", "$1:$2"));
     assertEq("replace_dollar", "$a", replace(mustCompile("x"), "x", "$$a"));
@@ -153,7 +153,7 @@ def main(): Void = {
         Ok(r) -> {
             assertTrue("findFrom_neg", match findFrom(r, "a12b", -5) { Some(m) -> m.matchText == "12", None -> false });
             assertTrue("findFrom_oob", match findFrom(r, "a12b", 99) { None -> true, Some(_) -> false });
-            assertTrue("findAll_from_empty_input", listLen(findAll(r, "")) == 0)
+            assertTrue("findAll_from_empty_input", len(findAll(r, "")) == 0)
         },
         Err(e) -> assertTrue(e, false)
     };
