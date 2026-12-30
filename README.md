@@ -29,7 +29,7 @@ Pure-Sidra Thompson NFA / PikeVM regular expression engine with guaranteed $O(M 
 
 ```toml
 [deps]
-regex = { git = "github.com/sidra-lang/regex.sdr", version = "0.1.1" }
+regex = { git = "github.com/sidra-lang/regex.sdr", version = "0.2.0" }
 ```
 
 ```sidra
