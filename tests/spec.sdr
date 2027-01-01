@@ -104,10 +104,11 @@ def main(): Void = {
     // Backtracking engines take O(2^30) (~10^9 steps); PikeVM finishes in microseconds!
     let evil = mustCompile("^(a+)+$");
     let buf = bufNew();
-    let i = cellNew(0);
-    while (cellGet(i) < 35) {
-        bufPushByte(buf, 97);
-        cellSet(i, cellGet(i) + 1)
+    for (i = 0) {
+        if (i < 35) {
+            bufPushByte(buf, 97);
+            continue(i + 1)
+        } else ()
     };
     bufPushByte(buf, 98);
     assertTrue("no_redos_blowup", !isMatch(evil, bufToString(buf)));
@@ -209,10 +210,11 @@ def main(): Void = {
         Err(e) -> assertTrue(e, false)
     };
     let seqBuf = bufNew();
-    let seqI = cellNew(0);
-    while (cellGet(seqI) < 3000) {
-        bufPushByte(seqBuf, 97);
-        cellSet(seqI, cellGet(seqI) + 1)
+    for (seqI = 0) {
+        if (seqI < 3000) {
+            bufPushByte(seqBuf, 97);
+            continue(seqI + 1)
+        } else ()
     };
     let longSeq = bufToString(seqBuf);
     match compile(longSeq) {
@@ -223,11 +225,12 @@ def main(): Void = {
         Err(e) -> assertTrue(e, false)
     };
     let altBuf = bufNew();
-    let altI = cellNew(0);
-    while (cellGet(altI) < 2000) {
-        bufPushByte(altBuf, 120);
-        bufPushByte(altBuf, 124);
-        cellSet(altI, cellGet(altI) + 1)
+    for (altI = 0) {
+        if (altI < 2000) {
+            bufPushByte(altBuf, 120);
+            bufPushByte(altBuf, 124);
+            continue(altI + 1)
+        } else ()
     };
     bufPushByte(altBuf, 122);
     let longAlt = bufToString(altBuf);
